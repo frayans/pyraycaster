@@ -1,3 +1,5 @@
+import math
+
 import pyray as pr
 
 
@@ -56,8 +58,8 @@ def main():
     pr.set_target_fps(60)
 
     while not pr.window_should_close():
-        pr.clear_background((0, 0, 0))
         pr.begin_drawing()
+        pr.clear_background(pr.BLACK)
         pr.draw_fps(10, 10)
 
         for x in range(WINDOW_WIDTH):
@@ -125,21 +127,21 @@ def main():
             if draw_start < 0:
                 draw_start = 0
             draw_end = line_height / 2 + WINDOW_HEIGHT / 2
-            if draw_end >- WINDOW_HEIGHT:
+            if draw_end >= WINDOW_HEIGHT:
                 draw_end = WINDOW_HEIGHT - 1
             
-            color = pr.Color(255, 255, 0)
+            color = pr.YELLOW
             match world_map[xy(map_x, map_y)]:
                 case 1:
-                    color = pr.Color(255, 0, 0)
+                    color = pr.RED
                 case 2:
-                    color = pr.Color(0, 255, 0)
+                    color = pr.GREEN
                 case 3:
-                    color = pr.Color(0, 0, 255)
+                    color = pr.BLUE
                 case 4:
-                    color = pr.Color(255, 255, 255)
+                    color = pr.WHITE
                 case _:
-                    pass
+                    color = pr.YELLOW
             
             if side == 1:
                 pass
@@ -148,22 +150,38 @@ def main():
 
         pr.end_drawing()
 
-        frame_time = pr.get_frame_time() / 1000
+        frame_time = pr.get_frame_time()
 
         move_speed = frame_time * 5.
-        rot_speed = frame_time * 3.
+        rot_speed = frame_time * 2.
 
-        if pr.is_key_pressed(pr.KeyboardKey.KEY_UP):
-            if world_map[xy(player_pos_x + player_dir_x * move_speed, player_pos_y)] == 0: # type: ignore
+        if pr.is_key_down(pr.KeyboardKey.KEY_UP):
+            if world_map[xy(int(player_pos_x + player_dir_x * move_speed), int(player_pos_y))] == 0: # type: ignore
                 player_pos_x += player_dir_x * move_speed
-            if world_map[xy(player_pos_x, player_pos_y + player_dir_y * move_speed)] == 0: # type: ignore
+            if world_map[xy(int(player_pos_x), int(player_pos_y + player_dir_y * move_speed))] == 0: # type: ignore
                 player_pos_y += player_dir_y * move_speed
         
-        if pr.is_key_pressed(pr.KeyboardKey.KEY_DOWN):
-            if world_map[xy(player_pos_x - player_dir_x * move_speed, player_pos_y)] == 0: # type: ignore
+        if pr.is_key_down(pr.KeyboardKey.KEY_DOWN):
+            if world_map[xy(int(player_pos_x - player_dir_x * move_speed), int(player_pos_y))] == 0: # type: ignore
                 player_pos_x -= player_dir_x * move_speed
-            if world_map[xy(player_pos_x, player_pos_y - player_dir_y * move_speed)] == 0: # type: ignore
+            if world_map[xy(int(player_pos_x), int(player_pos_y - player_dir_y * move_speed))] == 0: # type: ignore
                 player_pos_y -= player_dir_y * move_speed
+        
+        if pr.is_key_down(pr.KeyboardKey.KEY_RIGHT):
+            old_dir_x = player_dir_x
+            player_dir_x = player_dir_x * math.cos(-rot_speed) - player_dir_y * math.sin(-rot_speed)
+            player_dir_y = old_dir_x * math.sin(-rot_speed) + player_dir_y * math.cos(-rot_speed)
+            old_plane_x = camera_plane_x
+            camera_plane_x = camera_plane_x * math.cos(-rot_speed) - camera_plane_y * math.sin(-rot_speed)
+            camera_plane_y = old_plane_x * math.sin(-rot_speed) + camera_plane_y * math.cos(-rot_speed)
+        
+        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT):
+            old_dir_x = player_dir_x
+            player_dir_x = player_dir_x * math.cos(rot_speed) - player_dir_y * math.sin(rot_speed)
+            player_dir_y = old_dir_x * math.sin(rot_speed) + player_dir_y * math.cos(rot_speed)
+            old_plane_x = camera_plane_x
+            camera_plane_x = camera_plane_x * math.cos(rot_speed) - camera_plane_y * math.sin(rot_speed)
+            camera_plane_y = old_plane_x * math.sin(rot_speed) + camera_plane_y * math.cos(rot_speed)
 
     pr.close_window()
 
