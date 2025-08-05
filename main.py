@@ -5,6 +5,8 @@ import pyray as pr
 
 WINDOW_WIDTH = 640
 WINDOW_HEIGHT = 480
+SCREEN_TEXTURE_WIDTH = 640
+SCREEN_TEXTURE_HEIGHT = 480
 MAP_WIDTH = 24
 MAP_HEIGHT = 24
 
@@ -54,13 +56,14 @@ def main():
 
     frame_time = 0
 
+    pr.set_window_state(pr.ConfigFlags.FLAG_WINDOW_RESIZABLE)
     pr.init_window(WINDOW_WIDTH, WINDOW_HEIGHT, "Raycaster")
-    pr.set_target_fps(60)
+    target = pr.load_render_texture(WINDOW_WIDTH, WINDOW_HEIGHT)
+    # pr.set_target_fps(60)
 
     while not pr.window_should_close():
-        pr.begin_drawing()
+        pr.begin_texture_mode(target)
         pr.clear_background(pr.BLACK)
-        pr.draw_fps(10, 10)
 
         for x in range(WINDOW_WIDTH):
             # calculate ray position and direction
@@ -142,32 +145,46 @@ def main():
                     color = pr.WHITE
                 case _:
                     color = pr.YELLOW
-            
-            if side == 1:
-                pass
 
             pr.draw_line(x, int(draw_start), x, int(draw_end), color)
+
+        pr.end_texture_mode()
+
+        texture_x = (pr.get_screen_width() - SCREEN_TEXTURE_WIDTH) // 2
+        texture_y =  (pr.get_screen_height() - SCREEN_TEXTURE_HEIGHT) // 2
+
+        pr.begin_drawing()
+        pr.clear_background(pr.BLACK)
+        pr.draw_texture(target.texture, texture_x, texture_y, pr.WHITE)
+        pr.draw_fps(10, 10)
+
 
         pr.end_drawing()
 
         frame_time = pr.get_frame_time()
 
-        move_speed = frame_time * 5.
-        rot_speed = frame_time * 2.
+        move_speed = frame_time * 5.0
+        rot_speed = frame_time * 2.0
 
-        if pr.is_key_down(pr.KeyboardKey.KEY_UP):
+        if pr.is_key_pressed(pr.KeyboardKey.KEY_F11):
+            pr.toggle_fullscreen()
+
+        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT_SHIFT):
+            move_speed *= 1.5
+
+        if pr.is_key_down(pr.KeyboardKey.KEY_UP) or pr.is_key_down(pr.KeyboardKey.KEY_W):
             if world_map[xy(int(player_pos_x + player_dir_x * move_speed), int(player_pos_y))] == 0: # type: ignore
                 player_pos_x += player_dir_x * move_speed
             if world_map[xy(int(player_pos_x), int(player_pos_y + player_dir_y * move_speed))] == 0: # type: ignore
                 player_pos_y += player_dir_y * move_speed
         
-        if pr.is_key_down(pr.KeyboardKey.KEY_DOWN):
+        if pr.is_key_down(pr.KeyboardKey.KEY_DOWN) or pr.is_key_down(pr.KeyboardKey.KEY_S):
             if world_map[xy(int(player_pos_x - player_dir_x * move_speed), int(player_pos_y))] == 0: # type: ignore
                 player_pos_x -= player_dir_x * move_speed
             if world_map[xy(int(player_pos_x), int(player_pos_y - player_dir_y * move_speed))] == 0: # type: ignore
                 player_pos_y -= player_dir_y * move_speed
         
-        if pr.is_key_down(pr.KeyboardKey.KEY_RIGHT):
+        if pr.is_key_down(pr.KeyboardKey.KEY_RIGHT) or pr.is_key_down(pr.KeyboardKey.KEY_D):
             old_dir_x = player_dir_x
             player_dir_x = player_dir_x * math.cos(-rot_speed) - player_dir_y * math.sin(-rot_speed)
             player_dir_y = old_dir_x * math.sin(-rot_speed) + player_dir_y * math.cos(-rot_speed)
@@ -175,7 +192,7 @@ def main():
             camera_plane_x = camera_plane_x * math.cos(-rot_speed) - camera_plane_y * math.sin(-rot_speed)
             camera_plane_y = old_plane_x * math.sin(-rot_speed) + camera_plane_y * math.cos(-rot_speed)
         
-        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT):
+        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT) or pr.is_key_down(pr.KeyboardKey.KEY_A):
             old_dir_x = player_dir_x
             player_dir_x = player_dir_x * math.cos(rot_speed) - player_dir_y * math.sin(rot_speed)
             player_dir_y = old_dir_x * math.sin(rot_speed) + player_dir_y * math.cos(rot_speed)
