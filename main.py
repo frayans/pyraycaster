@@ -126,12 +126,8 @@ def main():
             
             line_height = WINDOW_HEIGHT / perp_wall_dist
 
-            draw_start = -line_height / 2 + WINDOW_HEIGHT / 2
-            if draw_start < 0:
-                draw_start = 0
-            draw_end = line_height / 2 + WINDOW_HEIGHT / 2
-            if draw_end >= WINDOW_HEIGHT:
-                draw_end = WINDOW_HEIGHT - 1
+            draw_start = max(0, (-line_height + WINDOW_HEIGHT) / 2)
+            draw_end = min(WINDOW_HEIGHT - 1, (line_height + WINDOW_HEIGHT) / 2)
             
             color = pr.YELLOW
             match world_map[xy(map_x, map_y)]:
@@ -164,7 +160,7 @@ def main():
         frame_time = pr.get_frame_time()
 
         move_speed = frame_time * 5.0
-        rot_speed = frame_time * 2.0
+        rot_speed = frame_time * 2.5
 
         if pr.is_key_pressed(pr.KeyboardKey.KEY_F11):
             pr.toggle_fullscreen()
@@ -185,6 +181,18 @@ def main():
                 player_pos_y -= player_dir_y * move_speed
         
         if pr.is_key_down(pr.KeyboardKey.KEY_RIGHT) or pr.is_key_down(pr.KeyboardKey.KEY_D):
+            if world_map[xy(int(player_pos_x + camera_plane_x * move_speed), int(player_pos_y))] == 0: # type: ignore
+                player_pos_x += camera_plane_x * move_speed
+            if world_map[xy(int(player_pos_x), int(player_pos_y + camera_plane_y * move_speed))] == 0: # type: ignore
+                player_pos_y += camera_plane_y * move_speed
+        
+        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT) or pr.is_key_down(pr.KeyboardKey.KEY_A):
+            if world_map[xy(int(player_pos_x - camera_plane_x * move_speed), int(player_pos_y))] == 0: # type: ignore
+                player_pos_x -= camera_plane_x * move_speed
+            if world_map[xy(int(player_pos_x), int(player_pos_y - camera_plane_y * move_speed))] == 0: # type: ignore
+                player_pos_y -= camera_plane_y * move_speed
+        
+        if pr.is_key_down(pr.KeyboardKey.KEY_K):
             old_dir_x = player_dir_x
             player_dir_x = player_dir_x * math.cos(-rot_speed) - player_dir_y * math.sin(-rot_speed)
             player_dir_y = old_dir_x * math.sin(-rot_speed) + player_dir_y * math.cos(-rot_speed)
@@ -192,7 +200,7 @@ def main():
             camera_plane_x = camera_plane_x * math.cos(-rot_speed) - camera_plane_y * math.sin(-rot_speed)
             camera_plane_y = old_plane_x * math.sin(-rot_speed) + camera_plane_y * math.cos(-rot_speed)
         
-        if pr.is_key_down(pr.KeyboardKey.KEY_LEFT) or pr.is_key_down(pr.KeyboardKey.KEY_A):
+        if pr.is_key_down(pr.KeyboardKey.KEY_J):
             old_dir_x = player_dir_x
             player_dir_x = player_dir_x * math.cos(rot_speed) - player_dir_y * math.sin(rot_speed)
             player_dir_y = old_dir_x * math.sin(rot_speed) + player_dir_y * math.cos(rot_speed)
